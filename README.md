@@ -1,44 +1,39 @@
-# Roll an Egg for Pets! — Update 1.5.1
+# Roll an Egg for Pets! — Update 2.0 WINTER UPDATE
 
-Static browser game. No build step or package installation is required.
+This package contains the browser game, looping theme music, and the Supabase SQL needed for separate player accounts and cloud saves.
 
-## Publish / update on GitHub Pages
+## What's included in this build
 
-1. Extract this ZIP.
-2. Upload the **contents** of `roll-an-egg-update-1.5.1/` to the root of your GitHub repository (not the outer folder).
-3. Replace the existing `index.html` and keep the `assets/` and `.github/` folders.
-4. Open **Settings → Pages** and set the source to **GitHub Actions**.
-5. Check the **Actions** tab and confirm `Deploy static game to GitHub Pages` finishes successfully.
-6. Reload the published game (a hard refresh may be needed to clear cached HTML).
+- A winter-themed Update 2.0 intro/login screen.
+- Email + password account creation and login through Supabase Auth.
+- Separate game saves for each account (pets, coins, level, worlds, settings, and collection progress).
+- Cloud save/load using the signed-in Supabase user ID and row-level security.
+- Local account-specific save fallback if the cloud table has not been configured yet.
+- Existing 15-world game, pet showcase, click/auto hatching, Index, bosses, rewards, and music from the previous build.
+- Display-name profanity check.
 
-## Multiplayer setup
+## One-time Supabase setup
 
-1. Both players open the same published HTTPS game URL.
-2. One player opens **Leaderboard → Create Room**.
-3. Wait for the room-created message, then click **Copy Invite Link**.
-4. Send the full invite link to the other player. They open it, or paste it into **Join Room**.
-5. The host must keep that exact game tab open. If it is closed or refreshed, that room stops existing; create a new room and share a new invite.
+1. Open your Supabase project dashboard.
+2. Open **SQL Editor** and create a new query.
+3. Open `supabase-setup.sql`, copy all of it, paste it into the SQL Editor, and run it.
+4. In **Authentication → Providers**, make sure **Email** is enabled.
+5. In **Authentication → URL Configuration**, add your published game URL to the allowed site/redirect URLs if Supabase requests it.
+6. Publish the contents of this folder to the root of your GitHub Pages repository. Keep `index.html`, `supabase-setup.sql`, `README.md`, and the `assets` folder together.
 
-The room uses PeerJS Cloud for signaling and WebRTC for direct browser-to-browser data. Both players need internet access. Some restrictive networks, VPNs, or firewalls may prevent WebRTC connections; this build does not include a TURN relay or a permanent account/server database.
+New accounts may need to confirm their email, depending on the Email provider's confirmation setting. After confirmation, return to the game and log in. The game uses the Supabase project URL and publishable key already supplied for this project. A service-role/secret key must never be placed in browser code.
 
-## Fix details
+## Important multiplayer note
 
-- Connects explicitly over HTTPS to `0.peerjs.com`.
-- Waits until the host peer is ready before showing an invite.
-- Leaves the host's URL clean to prevent refresh from auto-joining an expired room.
-- Accepts full invite URLs, `#room=...` links, and plain room codes.
-- Retries a brief peer-unavailable race once.
-- Removes an expired invite fragment after a failed auto-join so the player can create a fresh room.
-- Shows clearer errors for expired/offline rooms, signaling errors, and WebRTC/network blocks.
-- Cleans up failed attempts so players can retry without reloading.
+This build's room discovery/trading interface is still the earlier browser-peer room system. The account login and cloud-save system are separate from that. This package does **not** claim that global matchmaking, a permanent global leaderboard, or server-validated trading have been completed. Those require their own backend tables and server-side trade validation.
 
-## Saves and audio
+## GitHub Pages
 
-Progress is saved locally in each player's browser, not in a permanent cloud account. The soundtrack is stored in `assets/roll-an-egg-theme.mp3`; only distribute it if you have rights to do so.
+- Put `index.html` directly in the repository root.
+- Keep the `assets` folder beside it.
+- In GitHub: **Settings → Pages → Deploy from a branch → main → /(root)**.
+- Wait for the Pages deployment, then open the published HTTPS URL.
 
-## World travel (Update 1.5.1)
+## Security
 
-- Use **BACK** and **NEXT** above the egg to move between unlocked worlds without opening the world map.
-- Open **WORLD MAP** to jump directly to any world you have unlocked.
-- Unlocks are permanent. Returning to an earlier world does not reduce your level or reset pets, coins, egg collection, or that world's boss wins/HP.
-- The next world stays locked until you reach its level requirement.
+The browser contains only the Supabase publishable key. The `player_saves` table is protected by row-level security so a signed-in user can access only the row whose `user_id` matches their authenticated account. Never add a Supabase service-role key or database password to this folder.
